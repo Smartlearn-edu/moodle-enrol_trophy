@@ -1,0 +1,92 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_trophy/mobileapp/course_view
+
+    Ionic 8 Mobile App view for course-level Trophy enrolment options and Course Ranks.
+
+    Example context (json):
+    {
+        "courseid": 5,
+        "isenrolled": false,
+        "hasoptions": true,
+        "options": [
+            {
+                "instanceid": 12,
+                "name": "Trophy Enrolment",
+                "categoryname": "Global Wallet",
+                "pointscost": 50,
+                "availablepoints": 100,
+                "canenrol": true,
+                "defaultpaywith": "points"
+            }
+        ],
+        "leaderboardenabled": true,
+        "hasranks": true,
+        "ranks": [
+            {"rank": 1, "fullname": "Jane Doe", "xp": 150, "level": 2}
+        ]
+    }
+}}
+{{=<% %>=}}
+<div>
+    <%#hasoptions%>
+    <%#options%>
+    <ion-card>
+        <ion-card-header>
+            <ion-card-subtitle><% categoryname %></ion-card-subtitle>
+            <ion-card-title><% name %></ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <p>{{ 'plugin.enrol_trophy.cost' | translate }} <% pointscost %></p>
+            <p>{{ 'plugin.enrol_trophy.yourbalance' | translate }} <% availablepoints %></p>
+            <%#canenrol%>
+            <ion-button expand="block"
+                        color="primary"
+                        core-site-plugins-call-ws
+                        name="enrol_trophy_enrol_self"
+                        [params]="{instanceid: <% instanceid %>, paywith: '<% defaultpaywith %>'}"
+                        refreshOnSuccess="true">
+                {{ 'plugin.enrol_trophy.preview_and_enrol' | translate }}
+            </ion-button>
+            <%/canenrol%>
+        </ion-card-content>
+    </ion-card>
+    <%/options%>
+    <%/hasoptions%>
+
+    <%#leaderboardenabled%>
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>{{ 'plugin.enrol_trophy.course_ranks' | translate }}</ion-card-title>
+        </ion-card-header>
+        <%#hasranks%>
+        <ion-list>
+            <%#ranks%>
+            <ion-item>
+                <ion-label>#<% rank %> <% fullname %> (Lv. <% level %>)</ion-label>
+                <ion-badge slot="end" color="primary"><% xp %> XP</ion-badge>
+            </ion-item>
+            <%/ranks%>
+        </ion-list>
+        <%/hasranks%>
+        <%^hasranks%>
+        <ion-card-content>{{ 'plugin.enrol_trophy.no_ranks_yet' | translate }}</ion-card-content>
+        <%/hasranks%>
+    </ion-card>
+    <%/leaderboardenabled%>
+</div>
