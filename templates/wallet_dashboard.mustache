@@ -1,0 +1,277 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_trophy/wallet_dashboard
+
+    Student Global Wallet, discovery tabs, reward history, and personal transaction ledger (Free Community Edition).
+
+    Example context (json):
+    {
+        "cansync": true,
+        "syncactionurl": "/enrol/trophy/wallet.php",
+        "userid": 2,
+        "sesskey": "abc123",
+        "synclabel": "Sync Past Completions",
+        "levelnumber": 2,
+        "leveltitle": "Apprentice",
+        "levelxp": 120,
+        "levelprogress": 10,
+        "levelxpneeded": 180,
+        "levelismax": false,
+        "pointsicon": "<span>🪙</span>",
+        "totalpoints": 120,
+        "totalpointslabel": "Total Points",
+        "trophyicon": "<span>🏆</span>",
+        "totaltrophies": 3,
+        "totaltrophieslabel": "Total Trophies",
+        "rewardstaburl": "/enrol/trophy/wallet.php?userid=2&tab=wallet",
+        "readytaburl": "/enrol/trophy/wallet.php?userid=2&tab=ready",
+        "almosttaburl": "/enrol/trophy/wallet.php?userid=2&tab=almost",
+        "ledgertaburl": "/enrol/trophy/wallet.php?userid=2&tab=ledger",
+        "isrewardstab": true,
+        "isreadytab": false,
+        "isalmosttab": false,
+        "isledgertab": false,
+        "rewardstablabel": "Reward History",
+        "readytablabel": "Ready to Unlock",
+        "almosttablabel": "Almost There",
+        "ledgertablabel": "Transaction Ledger",
+        "readycount": 0,
+        "almostcount": 0,
+        "hasready": false,
+        "readycourses": [],
+        "hasalmost": false,
+        "almostcourses": [],
+        "hasrewards": true,
+        "norewardsnotice": "",
+        "rewards": [
+            {
+                "courseurl": "/course/view.php?id=5",
+                "coursename": "Physics 101",
+                "rewardbadge": "<span class='badge bg-primary'>+50 Points</span>",
+                "date": "23/12/26, 10:00"
+            }
+        ],
+        "hasledger": false,
+        "noledgernotice": "",
+        "ledgerrows": [],
+        "paginghtml": "",
+        "colcourse": "Course",
+        "colreward": "Reward",
+        "colearnedon": "Earned on",
+        "coldate": "Date",
+        "colaction": "Action",
+        "colcurrency": "Currency",
+        "coldelta": "Change",
+        "colbalanceafter": "Balance After",
+        "colreason": "Notes"
+    }
+}}
+{{#cansync}}
+<div class="mb-3 d-flex flex-wrap justify-content-end gap-2">
+    <form method="post" action="{{syncactionurl}}" class="d-inline-block">
+        <input type="hidden" name="userid" value="{{userid}}">
+        <input type="hidden" name="action" value="sync">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <button type="submit" class="btn btn-outline-secondary btn-sm">{{synclabel}}</button>
+    </form>
+</div>
+{{/cansync}}
+
+<div class="card mb-4 shadow-sm border-0 border-start border-4 border-warning rounded-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+            <div>
+                <span class="badge bg-warning text-dark me-2">{{#str}}level_badge, enrol_trophy, {{levelnumber}}{{/str}}</span>
+                <strong class="fs-5">{{leveltitle}}</strong>
+            </div>
+            <div class="small text-muted fw-semibold">
+                {{levelxp}} XP
+                {{^levelismax}}
+                    · {{#str}}xp_to_next_level, enrol_trophy, {{levelxpneeded}}{{/str}}
+                {{/levelismax}}
+            </div>
+        </div>
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-warning" role="progressbar"
+                 style="width: {{levelprogress}}%;"
+                 aria-valuenow="{{levelprogress}}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4 g-3">
+    <div class="col-md-6">
+        <div class="card text-center shadow-sm border-0 border-top border-4 border-primary h-100 p-3 rounded-3">
+            <div class="my-1">{{{pointsicon}}}</div>
+            <h2 class="display-6 fw-bold my-1 text-primary">{{totalpoints}}</h2>
+            <p class="text-muted mb-0 fw-semibold">{{totalpointslabel}}</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-center shadow-sm border-0 border-top border-4 border-warning h-100 p-3 rounded-3">
+            <div class="my-1">{{{trophyicon}}}</div>
+            <h2 class="display-6 fw-bold my-1 text-warning">{{totaltrophies}}</h2>
+            <p class="text-muted mb-0 fw-semibold">{{totaltrophieslabel}}</p>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mt-4 mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <a class="nav-link {{#isrewardstab}}active fw-bold{{/isrewardstab}}" href="{{rewardstaburl}}">{{rewardstablabel}}</a>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link {{#isreadytab}}active fw-bold{{/isreadytab}}" href="{{readytaburl}}">
+            {{readytablabel}} <span class="badge bg-success ms-1">{{readycount}}</span>
+        </a>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link {{#isalmosttab}}active fw-bold{{/isalmosttab}}" href="{{almosttaburl}}">
+            {{almosttablabel}} <span class="badge bg-info text-dark ms-1">{{almostcount}}</span>
+        </a>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link {{#isledgertab}}active fw-bold{{/isledgertab}}" href="{{ledgertaburl}}">{{ledgertablabel}}</a>
+    </li>
+</ul>
+
+{{#isrewardstab}}
+    {{^hasrewards}}
+        {{{norewardsnotice}}}
+    {{/hasrewards}}
+    {{#hasrewards}}
+    <div class="table-responsive">
+        <table class="generaltable table table-striped table-hover align-middle shadow-sm rounded-3">
+            <thead>
+                <tr>
+                    <th>{{colcourse}}</th>
+                    <th>{{colreward}}</th>
+                    <th>{{colearnedon}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rewards}}
+                <tr>
+                    <td><a href="{{courseurl}}" class="fw-bold text-decoration-none">{{coursename}}</a></td>
+                    <td>{{{rewardbadge}}}</td>
+                    <td>{{date}}</td>
+                </tr>
+                {{/rewards}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasrewards}}
+{{/isrewardstab}}
+
+{{#isledgertab}}
+    {{^hasledger}}
+        {{{noledgernotice}}}
+    {{/hasledger}}
+    {{#hasledger}}
+    <div class="table-responsive">
+        <table class="generaltable table table-striped table-hover align-middle shadow-sm rounded-3">
+            <thead>
+                <tr>
+                    <th>{{coldate}}</th>
+                    <th>{{colaction}}</th>
+                    <th>{{colcurrency}}</th>
+                    <th>{{coldelta}}</th>
+                    <th>{{colbalanceafter}}</th>
+                    <th>{{colreason}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#ledgerrows}}
+                <tr>
+                    <td>{{date}}</td>
+                    <td><span class="badge bg-light text-dark border">{{actionlabel}}</span></td>
+                    <td>{{{currency}}}</td>
+                    <td>
+                        {{#ispositive}}<span class="badge bg-success">{{deltatext}}</span>{{/ispositive}}
+                        {{#isnegative}}<span class="badge bg-danger">{{deltatext}}</span>{{/isnegative}}
+                        {{#iszero}}<span class="badge bg-info text-dark">{{deltatext}}</span>{{/iszero}}
+                    </td>
+                    <td class="fw-semibold">{{balanceafter}}</td>
+                    <td class="small text-muted">{{reason}}</td>
+                </tr>
+                {{/ledgerrows}}
+            </tbody>
+        </table>
+    </div>
+    {{{paginghtml}}}
+    {{/hasledger}}
+{{/isledgertab}}
+
+{{#isreadytab}}
+    {{^hasready}}
+        <div class="alert alert-info">{{#str}}no_ready_courses, enrol_trophy{{/str}}</div>
+    {{/hasready}}
+    {{#hasready}}
+        <div class="row g-3">
+            {{#readycourses}}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-success">
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="small text-muted mb-1">{{categoryname}}</div>
+                                <h5 class="card-title mb-2">{{fullname}}</h5>
+                                <span class="badge bg-primary mb-3">{{costdisplay}}</span>
+                            </div>
+                            <a href="{{enrolurl}}" class="btn btn-success btn-sm w-100">
+                                {{#str}}preview_and_enrol, enrol_trophy{{/str}}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {{/readycourses}}
+        </div>
+    {{/hasready}}
+{{/isreadytab}}
+
+{{#isalmosttab}}
+    {{^hasalmost}}
+        <div class="alert alert-info">{{#str}}no_almost_courses, enrol_trophy{{/str}}</div>
+    {{/hasalmost}}
+    {{#hasalmost}}
+        <div class="row g-3">
+            {{#almostcourses}}
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <span class="small text-muted">{{categoryname}}</span>
+                                <span class="badge bg-info text-dark">{{progresspercent}}%</span>
+                            </div>
+                            <h5 class="card-title mb-2">
+                                <a href="{{enrolurl}}" class="text-decoration-none">{{fullname}}</a>
+                            </h5>
+                            <div class="progress mb-2" style="height: 8px;">
+                                <div class="progress-bar bg-info" role="progressbar"
+                                     style="width: {{progresspercent}}%;"
+                                     aria-valuenow="{{progresspercent}}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="small text-muted">
+                                {{#str}}more_needed, enrol_trophy, {{missingtext}}{{/str}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {{/almostcourses}}
+        </div>
+    {{/hasalmost}}
+{{/isalmosttab}}

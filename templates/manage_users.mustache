@@ -1,0 +1,158 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_trophy/manage_users
+
+    Admin Global Points & Trophy balance management, bulk adjustments, and single-course sync (Free Community Edition).
+
+    Example context (json):
+    {
+        "sesskey": "abc123",
+        "searchactionurl": "/enrol/trophy/manage.php",
+        "search": "",
+        "searchuserslabel": "Search users",
+        "searchplaceholder": "Search by name, username, email...",
+        "searchbtnlabel": "Search",
+        "emptysearchnotice": "",
+        "hasusers": true,
+        "userrows": [
+            {
+                "userid": 3,
+                "userpic": "<span>One Student</span>",
+                "email": "s1@example.com",
+                "badgehtml": "<span class='badge bg-primary'>50 Points</span>",
+                "ledgerurl": "/enrol/trophy/wallet.php?userid=3&tab=ledger"
+            }
+        ],
+        "updateactionurl": "/enrol/trophy/manage.php?action=update",
+        "colselect": "Select",
+        "colname": "Name",
+        "colemail": "Email",
+        "colwalletsummary": "Rewards & Trophy Showcase",
+        "colactions": "Actions",
+        "ledgerlinklabel": "Transaction Ledger",
+        "paginghtml": "",
+        "currencylabel": "Currency",
+        "currencyselecthtml": "<select name='currencytype'><option value='points'>Points</option></select>",
+        "operationlabel": "Operation",
+        "operationselecthtml": "<select name='operation'><option value='add'>Add</option></select>",
+        "amountlabel": "Amount",
+        "reasonlabel": "Notes",
+        "reasonplaceholder": "Optional audit justification",
+        "updatelabel": "Update",
+        "selectalllabel": "Select all",
+        "deselectalllabel": "Deselect all",
+        "hascourses": true,
+        "synchdr": "Retroactive Course Completion Rewards Sync",
+        "syncdesc": "Scan past course completions and award uncredited rewards.",
+        "syncactionurl": "/enrol/trophy/manage.php",
+        "courselabel": "Course",
+        "courseselecthtml": "<select name='synccourseid'><option value='2'>Course 101</option></select>",
+        "syncbtnlabel": "Sync Past Completions Now"
+    }
+}}
+<form method="get" action="{{searchactionurl}}" class="mb-4">
+    <div class="form-group mb-3">
+        <label for="search-input" class="form-label">{{searchuserslabel}}</label>
+        <input type="text" id="search-input" name="search" value="{{search}}" class="form-control" placeholder="{{searchplaceholder}}">
+    </div>
+    <div class="form-group mb-3">
+        <input type="submit" class="btn btn-primary" value="{{searchbtnlabel}}">
+    </div>
+</form>
+
+{{{emptysearchnotice}}}
+
+{{#hasusers}}
+<form method="post" action="{{updateactionurl}}" id="trophyform">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+
+    <div class="table-responsive">
+        <table id="trophy-users" class="generaltable table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>{{colselect}}</th>
+                    <th>{{colname}}</th>
+                    <th>{{colemail}}</th>
+                    <th>{{colwalletsummary}}</th>
+                    <th>{{colactions}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#userrows}}
+                <tr>
+                    <td><input type="checkbox" name="userids[]" value="{{userid}}" class="form-check-input"></td>
+                    <td>{{{userpic}}}</td>
+                    <td>{{email}}</td>
+                    <td>{{{badgehtml}}}</td>
+                    <td>
+                        <a href="{{ledgerurl}}" class="btn btn-outline-secondary btn-sm">{{ledgerlinklabel}}</a>
+                    </td>
+                </tr>
+                {{/userrows}}
+            </tbody>
+        </table>
+    </div>
+
+    {{{paginghtml}}}
+
+    <div class="trophy-operations my-3 p-3 bg-light border rounded">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <label for="menu-currencytype" class="me-1 fw-bold">{{currencylabel}}</label>
+            {{{currencyselecthtml}}}
+
+            <label for="menu-operation" class="me-1 fw-bold">{{operationlabel}}</label>
+            {{{operationselecthtml}}}
+
+            <label for="trophy-amount" class="me-1 fw-bold">{{amountlabel}}</label>
+            <input type="number" step="1" min="0" id="trophy-amount" name="credits" value="10"
+                   class="form-control form-control-sm d-inline-block w-auto me-3"
+                   style="max-width: 100px;" required="required">
+
+            <label for="trophy-reason" class="me-1 fw-bold">{{reasonlabel}}</label>
+            <input type="text" id="trophy-reason" name="reason" maxlength="255"
+                   placeholder="{{reasonplaceholder}}"
+                   class="form-control form-control-sm d-inline-block w-auto me-3"
+                   style="min-width: 180px;">
+
+            <input type="submit" value="{{updatelabel}}" class="btn btn-primary btn-sm">
+        </div>
+    </div>
+</form>
+
+<div class="select-links mt-2">
+    <a href="#" id="select-all-users" class="btn btn-link btn-sm">{{selectalllabel}}</a>
+    |
+    <a href="#" id="select-none-users" class="btn btn-link btn-sm">{{deselectalllabel}}</a>
+</div>
+{{/hasusers}}
+
+{{#hascourses}}
+<div class="card my-4 border-info">
+    <div class="card-body">
+        <h5 class="card-title text-info">{{synchdr}}</h5>
+        <p class="card-text small text-muted">{{syncdesc}}</p>
+        <form method="post" action="{{syncactionurl}}" class="d-flex flex-wrap align-items-center gap-2">
+            <input type="hidden" name="action" value="synccompletions">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <label for="synccourseid" class="fw-bold me-2">{{courselabel}}</label>
+            {{{courseselecthtml}}}
+            <input type="submit" value="{{syncbtnlabel}}" class="btn btn-outline-info btn-sm">
+        </form>
+    </div>
+</div>
+{{/hascourses}}
