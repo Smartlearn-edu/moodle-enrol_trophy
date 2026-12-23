@@ -50,5 +50,13 @@ function xmldb_enrol_trophy_install(): bool {
         $DB->set_field('user_info_data', 'data', '0', ['fieldid' => $fieldid]);
     }
 
+    // Add "My Rewards & Trophies" link to Moodle's top-right user menu dropdown if not already present.
+    $item = 'mywallet,enrol_trophy|/enrol/trophy/wallet.php';
+    $existing = (string)get_config('core', 'customusermenuitems');
+    if (strpos($existing, '/enrol/trophy/wallet.php') === false) {
+        $updated = trim($existing) === '' ? $item : (rtrim($existing) . "\n" . $item);
+        set_config('customusermenuitems', $updated);
+    }
+
     return true;
 }
