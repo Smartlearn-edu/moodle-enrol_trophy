@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="enrol/trophy/db" VERSION="20261223" COMMENT="XMLDB file for Trophy enrolment plugin (Free Community Edition)"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="enrol_trophy" COMMENT="Stores the trophy enrolment instances configuration">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="instance" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Reference to enrol instance"/>
+        <FIELD NAME="costmode" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="points_only" SEQUENCE="false" COMMENT="Enrolment cost mode: points_only or medal_only"/>
+        <FIELD NAME="creditrequired" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of points required for enrollment"/>
+        <FIELD NAME="medalrequired" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of trophies required for enrollment"/>
+        <FIELD NAME="medaltype" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="trophy" SEQUENCE="false" COMMENT="Medal preset type (trophy)"/>
+        <FIELD NAME="consumptionmode" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="spend" SEQUENCE="false" COMMENT="Dual-mechanic mode: spend, hold, or auto"/>
+        <FIELD NAME="creditreward" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Legacy reward field"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="instance" TYPE="foreign" FIELDS="instance" REFTABLE="enrol" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="enrol_trophy_rewards" COMMENT="Tracks awarded completion credits and trophies to prevent duplicate grants">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Course ID where credits were earned"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="User ID who received the reward"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Category ID where credits were awarded"/>
+        <FIELD NAME="rewardtype" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="points" SEQUENCE="false" COMMENT="Reward type: points or medal"/>
+        <FIELD NAME="medaltype" TYPE="char" LENGTH="50" NOTNULL="false" SEQUENCE="false" COMMENT="Medal preset type if rewardtype is medal"/>
+        <FIELD NAME="credits" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="true" DEFAULT="0.00" SEQUENCE="false" COMMENT="Amount of points or trophies awarded"/>
+        <FIELD NAME="cyclekey" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="once" SEQUENCE="false" COMMENT="Reward cycle key"/>
+        <FIELD NAME="ruleid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Source enrol_trophy_rules.id (0 for baseline course reward)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Timestamp when the reward was issued"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="course_user_reward_unique" TYPE="unique" FIELDS="courseid, userid, rewardtype, cyclekey, ruleid"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="rule_user_time" UNIQUE="false" FIELDS="ruleid, userid, timecreated"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="enrol_trophy_courses" COMMENT="Stores course-level credit and trophy completion rewards configuration">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Course ID"/>
+        <FIELD NAME="givepoints" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether this course awards points on completion (0/1)"/>
+        <FIELD NAME="pointreward" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Amount of points awarded on completion"/>
+        <FIELD NAME="pointcategoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Category ID to deposit points (0 global)"/>
+        <FIELD NAME="givemedal" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether this course awards a trophy on completion (0/1)"/>
+        <FIELD NAME="medalreward" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of trophies awarded on completion (1-10)"/>
+        <FIELD NAME="medalcategoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Category ID to deposit trophy (0 global)"/>
+        <FIELD NAME="medaltype" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="trophy" SEQUENCE="false" COMMENT="Medal preset type (trophy)"/>
+        <FIELD NAME="creditreward" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Legacy reward field"/>
+        <FIELD NAME="rewardcategoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Legacy reward category field"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign-unique" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="enrol_trophy_balances" COMMENT="Stores user points and trophy balances">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="User ID"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Course category ID (0 for global)"/>
+        <FIELD NAME="currencytype" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="points" SEQUENCE="false" COMMENT="Currency type: points or trophy"/>
+        <FIELD NAME="balance" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="true" DEFAULT="0.00" SEQUENCE="false" COMMENT="Points or trophy balance"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Last modified timestamp"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="user_cat_currency_unique" TYPE="unique" FIELDS="userid, categoryid, currencytype"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="enrol_trophy_ledger" COMMENT="Immutable double-entry ledger for all economy mutations and prerequisite unlocks">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="User ID"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Category scope ID (0 for global)"/>
+        <FIELD NAME="currencytype" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="Currency key (points, trophy)"/>
+        <FIELD NAME="delta" TYPE="number" LENGTH="12" DECIMALS="2" NOTNULL="true" DEFAULT="0.00" SEQUENCE="false" COMMENT="Change amount (positive, negative, or 0.00 for hold unlock)"/>
+        <FIELD NAME="balanceafter" TYPE="number" LENGTH="12" DECIMALS="2" NOTNULL="true" DEFAULT="0.00" SEQUENCE="false" COMMENT="Wallet balance after commit"/>
+        <FIELD NAME="action" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" COMMENT="Mutation action identifier"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="enrol_trophy" SEQUENCE="false" COMMENT="Source Moodle component"/>
+        <FIELD NAME="referenceid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Related entity ID (courseid, enrol id, etc.)"/>
+        <FIELD NAME="actorid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Actor user ID (0 if system)"/>
+        <FIELD NAME="reason" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Audit note or justification"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Unix timestamp"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid_timecreated" UNIQUE="false" FIELDS="userid, timecreated"/>
+        <INDEX NAME="cat_currency_time" UNIQUE="false" FIELDS="categoryid, currencytype, timecreated"/>
+        <INDEX NAME="action_ref" UNIQUE="false" FIELDS="action, referenceid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="enrol_trophy_rules" COMMENT="Per-activity completion earning rules per course">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Course ID"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="150" NOTNULL="true" SEQUENCE="false" COMMENT="Rule display name"/>
+        <FIELD NAME="triggertype" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="activity_complete" SEQUENCE="false" COMMENT="Trigger type: activity_complete"/>
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Course module ID"/>
+        <FIELD NAME="currencytype" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="points" SEQUENCE="false" COMMENT="Currency key awarded"/>
+        <FIELD NAME="amount" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="true" DEFAULT="0.00" SEQUENCE="false" COMMENT="Amount awarded"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Target category scope (0 global)"/>
+        <FIELD NAME="recurrencemode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="once" SEQUENCE="false" COMMENT="Recurrence: once"/>
+        <FIELD NAME="cooldownseconds" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cooldown duration in seconds"/>
+        <FIELD NAME="maxgrants" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Max grants per user"/>
+        <FIELD NAME="configjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Optional JSON trigger parameters"/>
+        <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Whether rule is active (0/1)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Creation timestamp"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Modification timestamp"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_trigger_enabled" UNIQUE="false" FIELDS="courseid, triggertype, enabled"/>
+        <INDEX NAME="cmid_enabled" UNIQUE="false" FIELDS="cmid, enabled"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

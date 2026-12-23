@@ -1,0 +1,7 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Exclude repository meta files from release ZIP archives (keep tests/ for Moodle CI)
+.github export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
