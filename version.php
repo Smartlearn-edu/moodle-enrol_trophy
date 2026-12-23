@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026122301;        // The current Free Community plugin version (Date: YYYYMMDDXX).
+$plugin->version   = 2026122302;        // The current Free Community plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100700;        // Requires Moodle 4.5+ (LTS) through 5.2+.
 $plugin->supported = [405, 502];        // Supported Moodle branches (4.5 through 5.2).
 $plugin->component = 'enrol_trophy';    // Full name of the plugin (used for diagnostics).
