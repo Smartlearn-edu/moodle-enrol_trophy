@@ -546,5 +546,17 @@ function xmldb_enrol_trophy_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026122301, 'enrol', 'trophy');
     }
 
+    if ($oldversion < 2026122304) {
+        // Add "My Rewards & Trophies" link to Moodle's top-right user menu dropdown if not already present.
+        $item = 'mywallet,enrol_trophy|/enrol/trophy/wallet.php';
+        $existing = (string)get_config('core', 'customusermenuitems');
+        if (strpos($existing, '/enrol/trophy/wallet.php') === false) {
+            $updated = trim($existing) === '' ? $item : (rtrim($existing) . "\n" . $item);
+            set_config('customusermenuitems', $updated);
+        }
+
+        upgrade_plugin_savepoint(true, 2026122304, 'enrol', 'trophy');
+    }
+
     return true;
 }
