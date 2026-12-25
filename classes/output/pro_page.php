@@ -22,7 +22,7 @@ use stdClass;
 use templatable;
 
 /**
- * Renderable for the admin-only Trophy Pro showcase page.
+ * Renderable for the admin-only Trophy Pro Free vs Pro comparison page.
  *
  * @package    enrol_trophy
  * @copyright  2025 Mohammad Nabil <mohammad@smartlearn.education>
@@ -30,7 +30,33 @@ use templatable;
  */
 class pro_page implements renderable, templatable {
     /**
-     * Export structured Pro showcase data for Mustache rendering.
+     * Build a localized comparison row array.
+     *
+     * @param string $featurekey Language string key for the feature label.
+     * @param string $freekey Language string key for the Free column value.
+     * @param string $prokey Language string key for the Pro column value.
+     * @param string $freestate 'yes', 'limit', or 'no'.
+     * @param string $prostate 'yes' or 'pro'.
+     * @return array
+     */
+    private static function row(
+        string $featurekey,
+        string $freekey,
+        string $prokey,
+        string $freestate = 'no',
+        string $prostate = 'pro'
+    ): array {
+        return [
+            'feature'   => get_string($featurekey, 'enrol_trophy'),
+            'free'      => get_string($freekey, 'enrol_trophy'),
+            'pro'       => get_string($prokey, 'enrol_trophy'),
+            'freeclass' => 'enrol-trophy-cmp-' . $freestate,
+            'proclass'  => 'enrol-trophy-cmp-' . $prostate,
+        ];
+    }
+
+    /**
+     * Export structured Free vs Pro comparison data for Mustache rendering.
      *
      * @param renderer_base $output Renderer.
      * @return stdClass
@@ -42,67 +68,71 @@ class pro_page implements renderable, templatable {
             [
                 'eyebrow' => get_string('pro_sec_economy_eyebrow', 'enrol_trophy'),
                 'title'   => get_string('pro_sec_economy_title', 'enrol_trophy'),
-                'items'   => [
-                    [
-                        'title' => get_string('pro_feat_catwallets_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_catwallets_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_currencies_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_currencies_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_vipgates_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_vipgates_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_refunds_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_refunds_desc', 'enrol_trophy'),
-                    ],
-                ],
-            ],
-            [
-                'eyebrow' => get_string('pro_sec_credentials_eyebrow', 'enrol_trophy'),
-                'title'   => get_string('pro_sec_credentials_title', 'enrol_trophy'),
-                'items'   => [
-                    [
-                        'title' => get_string('pro_feat_credithours_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_credithours_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_verify_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_verify_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_transcript_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_transcript_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_commerce_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_commerce_desc', 'enrol_trophy'),
-                    ],
+                'rows'    => [
+                    self::row(
+                        'pro_cmp_wallet_scope_feat',
+                        'pro_cmp_wallet_scope_free',
+                        'pro_cmp_wallet_scope_pro',
+                        'limit',
+                        'pro'
+                    ),
+                    self::row(
+                        'pro_cmp_currencies_feat',
+                        'pro_cmp_currencies_free',
+                        'pro_cmp_currencies_pro',
+                        'limit',
+                        'pro'
+                    ),
+                    self::row(
+                        'pro_cmp_gates_feat',
+                        'pro_cmp_gates_free',
+                        'pro_cmp_gates_pro',
+                        'limit',
+                        'pro'
+                    ),
+                    self::row('pro_cmp_modes_feat', 'pro_cmp_yes', 'pro_cmp_yes', 'yes', 'yes'),
+                    self::row('pro_cmp_refunds_feat', 'pro_cmp_no', 'pro_cmp_refunds_pro', 'no', 'pro'),
+                    self::row('pro_cmp_credithours_feat', 'pro_cmp_no', 'pro_cmp_credithours_pro', 'no', 'pro'),
                 ],
             ],
             [
                 'eyebrow' => get_string('pro_sec_automation_eyebrow', 'enrol_trophy'),
                 'title'   => get_string('pro_sec_automation_title', 'enrol_trophy'),
-                'items'   => [
-                    [
-                        'title' => get_string('pro_feat_rules_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_rules_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_defaults_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_defaults_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_bridges_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_bridges_desc', 'enrol_trophy'),
-                    ],
-                    [
-                        'title' => get_string('pro_feat_analytics_title', 'enrol_trophy'),
-                        'desc'  => get_string('pro_feat_analytics_desc', 'enrol_trophy'),
-                    ],
+                'rows'    => [
+                    self::row('pro_cmp_course_rewards_feat', 'pro_cmp_yes', 'pro_cmp_yes', 'yes', 'yes'),
+                    self::row('pro_cmp_activity_points_feat', 'pro_cmp_unlimited', 'pro_cmp_unlimited', 'yes', 'yes'),
+                    self::row('pro_cmp_rule_builder_feat', 'pro_cmp_no', 'pro_cmp_rule_builder_pro', 'no', 'pro'),
+                    self::row('pro_cmp_site_defaults_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
+                    self::row('pro_cmp_pathways_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
+                    self::row(
+                        'pro_cmp_leaderboards_feat',
+                        'pro_cmp_leaderboards_free',
+                        'pro_cmp_leaderboards_pro',
+                        'limit',
+                        'pro'
+                    ),
+                    self::row('pro_cmp_levels_feat', 'pro_cmp_levels_free', 'pro_cmp_levels_pro', 'limit', 'pro'),
+                    self::row(
+                        'pro_cmp_retrosync_feat',
+                        'pro_cmp_retrosync_free',
+                        'pro_cmp_retrosync_pro',
+                        'limit',
+                        'pro'
+                    ),
+                ],
+            ],
+            [
+                'eyebrow' => get_string('pro_sec_credentials_eyebrow', 'enrol_trophy'),
+                'title'   => get_string('pro_sec_credentials_title', 'enrol_trophy'),
+                'rows'    => [
+                    self::row('pro_cmp_student_wallet_feat', 'pro_cmp_yes', 'pro_cmp_yes', 'yes', 'yes'),
+                    self::row('pro_cmp_mobile_feat', 'pro_cmp_yes', 'pro_cmp_mobile_pro', 'yes', 'pro'),
+                    self::row('pro_cmp_backup_privacy_feat', 'pro_cmp_yes', 'pro_cmp_yes', 'yes', 'yes'),
+                    self::row('pro_cmp_admin_ledger_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
+                    self::row('pro_cmp_verify_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
+                    self::row('pro_cmp_transcript_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
+                    self::row('pro_cmp_bridges_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
+                    self::row('pro_cmp_commerce_feat', 'pro_cmp_no', 'pro_cmp_yes', 'no', 'pro'),
                 ],
             ],
         ];

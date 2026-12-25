@@ -17,20 +17,20 @@
 {{!
     @template enrol_trophy/pro_page
 
-    Admin-only showcase page for Trophy Enrolment Pro features.
+    Admin-only Free vs Pro feature comparison table for Trophy Enrolment.
 
     Example context (json):
     {
         "herotitle": "Do more with Trophy Enrolment Pro",
-        "herosubtitle": "Unlock institutional multi-currency economies, verifiable academic credentials, and built-in commerce.",
+        "herosubtitle": "Unlock multi-category learning economies, verifiable academic credentials, automated rule builders, and built-in commerce.",
         "ctalabel": "Explore Trophy Pro",
         "ctaurl": "https://smartlearn.education/plugins/enrol-trophy-pro/?ref=plugin_promopage",
         "sections": [
             {
                 "eyebrow": "ECONOMY & SCOPING",
                 "title": "Flexible multi-currency learning economies",
-                "items": [
-                    {"title": "Category-Scoped Wallets.", "desc": "Isolate balances per faculty or enable parent-to-child inheritance."}
+                "rows": [
+                    {"feature": "Wallet Scoping", "free": "Global Only", "pro": "Global + Category", "freeclass": "pro-cmp-limit", "proclass": "pro-cmp-pro"}
                 ]
             }
         ],
@@ -52,17 +52,38 @@
         </div>
 
         <div class="enrol-trophy-pro-body">
-            {{#sections}}
-                <section class="enrol-trophy-pro-section">
-                    <div class="enrol-trophy-pro-eyebrow">{{eyebrow}}</div>
-                    <h4>{{title}}</h4>
-                    <ul>
-                        {{#items}}
-                            <li><strong>{{title}}</strong> {{desc}}</li>
-                        {{/items}}
-                    </ul>
-                </section>
-            {{/sections}}
+            <div class="table-responsive">
+                <table class="table enrol-trophy-pro-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="enrol-trophy-col-feature">{{#str}}pro_cmp_col_feature, enrol_trophy{{/str}}</th>
+                            <th scope="col" class="enrol-trophy-col-free text-center">{{#str}}pro_cmp_col_free, enrol_trophy{{/str}}</th>
+                            <th scope="col" class="enrol-trophy-col-pro text-center">{{#str}}pro_cmp_col_pro, enrol_trophy{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#sections}}
+                            <tr class="enrol-trophy-pro-group-row">
+                                <td colspan="3">
+                                    <span class="enrol-trophy-pro-eyebrow">{{eyebrow}}</span>
+                                    <strong class="ms-2">{{title}}</strong>
+                                </td>
+                            </tr>
+                            {{#rows}}
+                                <tr>
+                                    <td class="enrol-trophy-pro-feat">{{feature}}</td>
+                                    <td class="enrol-trophy-col-free text-center">
+                                        <span class="enrol-trophy-cmp-badge {{freeclass}}">{{free}}</span>
+                                    </td>
+                                    <td class="enrol-trophy-col-pro text-center">
+                                        <span class="enrol-trophy-cmp-badge {{proclass}}">{{pro}}</span>
+                                    </td>
+                                </tr>
+                            {{/rows}}
+                        {{/sections}}
+                    </tbody>
+                </table>
+            </div>
 
             <div class="enrol-trophy-pro-footer">
                 <p class="enrol-trophy-pro-more">{{andmore}}</p>

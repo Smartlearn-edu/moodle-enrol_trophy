@@ -41,5 +41,15 @@ function xmldb_enrol_trophy_uninstall(): bool {
         $DB->delete_records('user_info_field', ['id' => (int)$fieldid]);
     }
 
+    // Remove wallet link added to customusermenuitems on install/upgrade.
+    $existing = (string)get_config('core', 'customusermenuitems');
+    if (strpos($existing, '/enrol/trophy/wallet.php') !== false) {
+        $lines = preg_split('/\r\n|\r|\n/', $existing);
+        $filtered = array_filter($lines, static function (string $line): bool {
+            return strpos($line, '/enrol/trophy/wallet.php') === false;
+        });
+        set_config('customusermenuitems', implode("\n", $filtered));
+    }
+
     return true;
 }

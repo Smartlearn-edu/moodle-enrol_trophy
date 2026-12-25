@@ -36,6 +36,9 @@ require_login();
 if (isguestuser()) {
     throw new moodle_exception('noguestaccess', 'core');
 }
+if (!is_enrolled($context, null, '', true)) {
+    require_capability('enrol/trophy:enrolself', $context);
+}
 
 // Page setup.
 $PAGE->set_url('/enrol/trophy/enrol.php', ['id' => $instance->id]);
